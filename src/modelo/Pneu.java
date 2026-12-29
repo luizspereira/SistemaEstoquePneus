@@ -1,66 +1,107 @@
 package modelo;
 
-import java.util.concurrent.atomic.AtomicLong;
-
 public class Pneu {
-    private static final AtomicLong PROXIMO_CODIGO = new AtomicLong(1);
 
-    private final long codigo;
+    private long codigo;
     private String marca;
     private int aro;
     private int quantidade;
     private double preco;
 
-    public Pneu(String marca, int aro, int quantidade, double preco) {
-        this.codigo = PROXIMO_CODIGO.getAndIncrement();
-        this.marca = marca;
+    public Pneu(long codigo, String marca, int aro,
+                int quantidade, double preco) {
+
+        if (codigo <= 0) {
+            throw new IllegalArgumentException(
+                    "O código deve ser maior que zero."
+            );
+        }
+
+        if (marca == null || marca.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "A marca deve ser informada."
+            );
+        }
+
+        if (aro <= 0) {
+            throw new IllegalArgumentException(
+                    "O aro deve ser maior que zero."
+            );
+        }
+
+        if (quantidade < 0) {
+            throw new IllegalArgumentException(
+                    "A quantidade não pode ser negativa."
+            );
+        }
+
+        if (!Double.isFinite(preco) || preco < 0) {
+            throw new IllegalArgumentException(
+                    "O preço deve ser um número válido e não negativo."
+            );
+        }
+
+        this.codigo = codigo;
+        this.marca = marca.trim();
         this.aro = aro;
         this.quantidade = quantidade;
         this.preco = preco;
     }
 
     public long getCodigo() {
-        return this.codigo;
+        return codigo;
     }
 
     public String getMarca() {
-        return this.marca;
+        return marca;
     }
 
     public int getAro() {
-        return this.aro;
+        return aro;
     }
 
     public int getQuantidade() {
-        return this.quantidade;
+        return quantidade;
     }
 
     public double getPreco() {
-        return this.preco;
+        return preco;
     }
 
     public void vender(int quantidadeVendida) {
-        if (quantidadeVendida < 0) {
-            throw new IllegalArgumentException("A quantidade vendida não pode ser negativa.");
+
+        if (quantidadeVendida <= 0) {
+            throw new IllegalArgumentException(
+                    "A quantidade vendida deve ser maior que zero."
+            );
         }
 
-        if (quantidadeVendida <= this.quantidade) {
-            this.quantidade = this.quantidade - quantidadeVendida;
-            System.out.println("Venda realizada com sucesso!");
-        } else {
-            System.out.println("Ops! Estoque insuficiente. Você tentou vender " + quantidadeVendida
-                    + ", mas só temos " + this.quantidade + " no estoque.");
+        if (quantidadeVendida > quantidade) {
+            throw new IllegalArgumentException(
+                    "Estoque insuficiente. Disponível: " + quantidade
+            );
         }
+
+        quantidade -= quantidadeVendida;
     }
 
     public void adicionarEstoque(int quantidadeChegando) {
-        if (quantidadeChegando < 0) {
-            throw new IllegalArgumentException("A quantidade adicionada não pode ser negativa.");
+
+        if (quantidadeChegando <= 0) {
+            throw new IllegalArgumentException(
+                    "A quantidade adicionada deve ser maior que zero."
+            );
         }
 
-        if (quantidadeChegando > 0) {
-            this.quantidade = this.quantidade + quantidadeChegando;
-            System.out.println("Chegaram novos pneus! Estoque atualizado.");
-        }
+        quantidade = Math.addExact(quantidade, quantidadeChegando);
+    }
+
+    @Override
+    public String toString() {
+        return "Código: " + codigo +
+                " | Marca: " + marca +
+                " | Aro: " + aro +
+                " | Quantidade: " + quantidade +
+                " | Preço: R$ " + preco;
     }
 }
